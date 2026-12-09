@@ -13,7 +13,7 @@ UT/IT のテスト項目書と V 字カバレッジについては、設計工�
 
 ## 全体像（1行）
 
-> **cc-sddで変更単位と境界を決める → tanuki-specで業務・要件・設計・UXを深掘りする → 別担当が機械品質と判断品質を分けて確認する → cc-sddでタスク化・実装・実装検証する**
+> **cc-sddで変更単位と境界を決める → tanuki-specで業務・要件・設計・UXを深掘りする → 別担当が機械品質と判断品質を分けて確認する → cc-sddでタスク化・実装・実装検証する → 実装結果を正本へ書き戻す**
 
 ---
 
@@ -32,6 +32,7 @@ UT/IT のテスト項目書と V 字カバレッジについては、設計工�
 | ⑤ | AI品質採点 | — | （自己採点しない＝バイアス回避） | **別担当として6軸採点**＋`validate_review.py`で記録検証（または新しいClaudeセッションが採点） |
 | ⑥ | 出力ゲート(DoD) | **最終判定**（下記条件） | 差し戻しがあれば該当ステージへ | — |
 | ⑦ | 実装引き渡し | 進捗を見る | 要件・設計・テスト・境界をcc-sddへ橋渡し。単独運用時だけ`tanuki-task-planner`を使う | **cc-sddの`kiro-spec-tasks`／`kiro-impl`で実行（TDD）** |
+| ⑧ | 実装後の書き戻し | 裁定表の各行を裁定する | 機能1つの実装後（`kiro-validate-impl`の直後）に`tanuki-spec-design`（update・`実装結果:`あり）の手順6aを実行する | 「コードを直す」の行をcc-sddのタスクとして実装する |
 
 **⑤の採点は「生成した本人以外」が原則**（自己採点の甘さを防ぐ）。ユーザの分業では
 **Codexに採点も兼ねさせる**（実装前の仕様レビューにもなる）か、**新しいClaudeチャットで採点**が手軽。
@@ -173,6 +174,16 @@ python3 evaluation/task_plan_gate.py <task-plan.yaml> --system-traceability <pha
 python3 evaluation/render_task_plan.py <task-plan.yaml> --output <implementation-task-plan.md>
 ```
 単独運用では`task-plan.yaml`を計画の正本にする。cc-sdd併用と単独運用を同じ案件で混在させない。Codexはcc-sddの`kiro-impl`から1タスクずつTDDで実装し、境界違反と実装結果をcc-sdd側で検証する。仕様変更が必要なら`.kiro`だけを直さず`docs/spec/`へ差し戻す。
+
+---
+
+### ⑧ 実装後の書き戻し（tanuki-spec-design 手順6a）
+
+cc-sddで機能1つの実装が終わるたび、`kiro-validate-impl`の直後に行う。実装で分かった事実を`docs/spec/`の正本へ戻し、正本が古くなるのを防ぐ。
+
+- 担当: ユーザーが裁定表の各行を裁定する。Claudeが`tanuki-spec-design`を`update`で起動し、`実装結果:`欄に検証の報告などを渡す。Codexは「コードを直す」の行を実装する。
+- 戻り先: コードの修正はcc-sdd（`kiro-impl`）へ戻す。要件の変更は`tanuki-spec-generator`へ戻す。
+- 入力の判定・裁定表・完了条件は[`skills/tanuki-spec-design/SKILL.md`](./skills/tanuki-spec-design/SKILL.md)の手順6aを正本とし、ここには複製しない。
 
 ---
 
