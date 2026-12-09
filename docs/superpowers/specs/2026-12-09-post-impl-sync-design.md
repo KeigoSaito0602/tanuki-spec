@@ -40,14 +40,14 @@
 ## ⑧ の手順
 
 1. 入力を確かめる。次の順に判定し、最初に当たった分岐で止まる。
-   1. 入力不足: `kiro-validate-impl` の `## Validation Report`、検証の直前と直後に控えた HEAD と `git status --porcelain`、tasks.md（Implementation Notes を含む）のどれかが欠ける／検証の直前と直後で HEAD が違う、または作業ツリーに未コミットの変更があった／報告が出ない／`DECISION` が `MANUAL_VERIFY_REQUIRED`。何が足りないかを報告して止まる。0件とは扱わない。
+   1. 入力不足: `kiro-validate-impl` の `## Validation Report`、検証の直前と直後に控えた HEAD と `git status --porcelain -- . ':!docs/spec'`、検証の実行時の引数、tasks.md（Implementation Notes を含む）のどれかが欠ける／検証の直前と直後で HEAD が違う、または `docs/spec/` 以外に未コミットの変更があった（`docs/spec/` は⑧自身が書き換えるので除外する）／報告が出ない／`DECISION` が `MANUAL_VERIFY_REQUIRED`。何が足りないかを報告して止まる。0件とは扱わない。
    2. 別の実装: ⑧開始時に、検証時の HEAD と現在の間で `docs/spec/` 以外に差がある（`git diff --quiet <検証時HEAD> -- . ':!docs/spec'` が失敗、または `git status --porcelain -- . ':!docs/spec'` が空でない）。再検証を依頼して止まる。`docs/spec/` は⑧自身が書き換えるので比較から外す。
    3. 実装未完了: `MECHANICAL_RESULTS` のどれかが `FAIL`、`BLOCKED_TASKS` が空でない、または tasks.md に `[x]` でないタスクが残る。cc-sdd へ戻し、⑧には入らない。
    4. 完走の証拠不足: 機能名だけを指定して（タスク番号を絞らずに）実行されていない、または `COVERAGE`・`DESIGN` の欄が空。入力不足として止まる。
-   5. 上のどれにも当たらなければ有効な報告。`DESIGN` と `COVERAGE` に書かれた食い違い（`Architecture drift`、`Dependency direction` の違反、`File Structure Plan vs actual` の不一致、`Coverage gaps`）を手順2の候補にする。`NO-GO` のときは `REMEDIATION` の各項目を見て、すべてがこの候補のどれかに対応する場合だけ裁定へ進む。対応しない項目が1つでもあれば cc-sdd へ戻す。
-   - 差分は渡されたファイルを使わず、⑧が `git diff <起点>..<検証時HEAD> -- . ':!docs/spec'` で作る。起点は `reports/01_差分・未決事項.md` の最後の `最終同期: <SHA>` 行。無ければ `git log --diff-filter=A --format=%H -- .kiro/specs/<機能>/tasks.md` で得た tasks.md の作成コミット。起点が検証時HEADの祖先でなければ（`git merge-base --is-ancestor` が失敗）入力不足として止まる。
+   5. 上のどれにも当たらなければ有効な報告。`DESIGN` と `COVERAGE` に書かれた食い違い（`Architecture drift`、`Dependency direction` の違反、`File Structure Plan vs actual` の不一致、`Coverage gaps`）を手順2の候補にする。`NO-GO` のときは、`REMEDIATION` が空でなく、その全項目がこの候補のどれかに対応し、報告のほかの欄（`INTEGRATION`・`MECHANICAL_RESULTS` など）に候補外の失敗が書かれていない場合だけ裁定へ進む。それ以外（`REMEDIATION` が空・分類できない項目がある・候補外の失敗がある）は cc-sdd へ戻す。
+   - 差分は渡されたファイルを使わず、⑧が `git diff <起点>..<検証時HEAD> -- . ':!docs/spec'` で作る。起点は `reports/01_差分・未決事項.md` の最後の `最終同期: <SHA>` 行。無ければ `git log --diff-filter=A --format=%H <検証時HEAD> -- .kiro/specs/<機能>/tasks.md` で得た tasks.md の作成コミット。結果が1件でなければ（削除・再作成などで複数、または0件）入力不足として止まる。起点が検証時HEADの祖先でなければ（`git merge-base --is-ancestor` が失敗）入力不足として止まる。
    - 既知の限界: 報告には検証したタスクの一覧が載らないため、「全タスクを検証した」ことは tasks.md の全 `[x]` と `BLOCKED_TASKS` が空であることで代用する。これ以上の証拠が必要になったら、cc-sdd 側の報告形式の拡張を別件で検討する。
-2. 既存の裁定表（`reports/01_差分・未決事項.md`）があれば先に読む。「解消」以外の行（未裁定／ゲート待ち／差し戻し中）も新しい候補もなければ、完了条件の0件へ進む。候補があるときだけ、同じファイルに裁定表を作る・追記する（reports は正本ではないため承認前に書いてよい。再開時もこの表を読む）: `ID / 仕様の記述 / 実装の事実 / 仕様を直す・コードを直す・仕様に追記 / 理由`。食い違いに加え、報告やメモにある「既存の記述と矛盾しないが正本に足すべき事実」も載せる。独自の検出は足さない。どれにするかは KEIGO が選ぶ。AIは推奨だけ書く。
+2. 裁定表は、生成した差分の該当箇所と一緒に KEIGO へ提示する。既存の裁定表（`reports/01_差分・未決事項.md`）があれば先に読む。「解消」以外の行（未裁定／ゲート待ち／差し戻し中）も新しい候補もなければ、完了条件の0件へ進む。候補があるときだけ、同じファイルに裁定表を作る・追記する（reports は正本ではないため承認前に書いてよい。再開時もこの表を読む）: `ID / 仕様の記述 / 実装の事実 / 仕様を直す・コードを直す・仕様に追記 / 理由`。食い違いに加え、報告やメモにある「既存の記述と矛盾しないが正本に足すべき事実」も載せる。独自の検出は足さない。どれにするかは KEIGO が選ぶ。AIは推奨だけ書く。
 3. 「仕様を直す」「仕様に追記」を選んだものだけ、`tanuki-spec-design`（update）で該当 BD/DD を更新し、行を「ゲート待ち」にする。手順6のゲートが通過したら「反映済み」にする。要件定義書に及ぶ場合は generator で要件を更新・承認してから、設計・テスト文書へ反映する。
 4. 覆った決定は `reports/01_差分・未決事項.md` の `## 決定ログ` で旧決定に `Superseded by D-<新>` を付け、新しい決定を `D-<新>` として追記する（理由・日付）。却下した案も理由付きで残す。
 5. 「コードを直す」を選んだものは cc-sdd のタスクへ差し戻す。正本は変えない。裁定表の各行は同じIDのまま状態（未裁定／ゲート待ち／反映済み／差し戻し中／解消）を持ち、再開時も同じ表を使う。修正後に `kiro-validate-impl` を再実行して手順1の判定をやり直し、その行の食い違いが報告から消えたことを確かめて「解消」にする。新しく出た食い違いは新しいIDで同じ表に足す。「解消」にした食い違いが後の報告で再び出たら、同じIDを「差し戻し中」に戻す。
