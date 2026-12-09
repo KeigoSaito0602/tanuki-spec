@@ -47,7 +47,7 @@ cc-sddはDiscovery、責任境界、実装運用（`.kiro/`）を担い、レビ
    python3 evaluation/evaluate_review_items.py --write-report-hash <review.yaml> --report <quality-evaluation.md> --in-place
    ```
    `quality-evaluation.md`は手編集せず再生成する。`report_sha256`、人間承認、`dod_passed`は本文へ出力しないため、ハッシュの循環を起こさない。
-8. DoD判定と、要改善・判断不可が残った軸をユーザに報告する。人向け成果物の読み手が、結論・未決事項・最大リスク・次の判断へ到達できるかを所見に含める。
+8. DoD判定と、要改善・判断不可が残った軸をユーザに報告する。所見には重さを付ける。P0は認証・権限の欠落、データの破壊・漏洩、本番障害につながる欠陥で、P0が残る軸は`PASS`にしない。P1は同じ事実が2か所にある（正本の二重化）、本文と既存コード・ルールの食い違いなどの品質問題で、原則修正とし、残す場合は人間が判断する。P2は任意の改善提案とする。覆った過去の決定が消されずに`Superseded`として理由付きで残っているかも確認する。生成側の「順調」「完了」という自己申告は根拠にせず、ゲートの実行結果で判断する。人向け成果物の読み手が、結論・未決事項・最大リスク・次の判断へ到達できるかを所見に含める。
 9. 機械判定に加えて人間レビューを行う場合は、[references/human-review-guide.md](./references/human-review-guide.md) の「2パス読み＋PBR＋節別チェック」に従う。非技術者（要件）または第三者技術者（設計）が、Pythonを実行せずに網羅性と品質を確認できる。
 10. 対象文書の読みやすさを [`references/cognitive-doc-principles.md`](./references/cognitive-doc-principles.md) で採点する。「文レベルの規範」「語彙の規範」の違反箇所と、なめらかな断定で未決事項を埋めている箇所を指摘する。レビュー所見自体も同じ規範で点検して出力する。案件固有の判断ゲートは[`references/spec-quality-principles.md`](./references/spec-quality-principles.md)に従う。
 
