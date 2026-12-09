@@ -34,7 +34,7 @@ cc-sddはDiscovery、責任境界、実装運用（`.kiro/`）を担い、レビ
 
 1. 対象仕様書を独立した目で読み、生成側の意図・根拠欄を鵜呑みにせず検証する。プロジェクトの既存`docs/spec/`、`.kiro/steering/`、対象`.kiro/specs/`の`brief.md`・`roadmap.md`・`research.md`（存在するもの）と既存コード・テストも必要な範囲で照合し、事実・推測・未確定事項を分ける。**最初は監査付録を読まずに本文だけを読み、要件または実装判断が完結するか確認する。**本文が長いサマリに留まり、詳しい要件・設計・テスト条件が付録にしかない場合は要改善とする。続けて、監査用FILLと根拠一覧が`## 付録: 監査用項目`以下へ隔離され、本文の説明を大量に複製せず根拠とID参照に留まるか確認する。
 2. `python3 evaluation/traceability_gate.py <phase>/func-<名前>/traceability.yaml`を実行し、US・要件の孤立またはリンク切れがないことを確認する（業務フロー手順・受入試験・システムテストはphase単位のため、ここでは検証しない。`phase_integrationモード`の`system_traceability_gate.py`が担う）。`basic_design`／`detailed_design`では続けて`python3 evaluation/design_traceability_gate.py <design-traceability.yaml>`を実行し、対象要件が設計要素で被覆されていることを確認する。`<phase>/func-<名前>/00_サマリ.md`があれば`python3 evaluation/view_gate.py <phase>/func-<名前>/00_サマリ.md --traceability <phase>/func-<名前>/traceability.yaml --system-traceability <phase>/system-traceability.yaml`も実行し、サマリ層が正本からズレていないことを生成側とは独立に再確認する（IDの実在性・網羅性・状態一致のみ。文章表現は見ない）。
-3. `evaluation/ai-quality-rubric.md §2④`の6軸を`PASS`、`要改善`、`判断不可`で判定する。全項目の数ではなく、利用者・事業への影響、不確実性、技術的結合、失敗時の復旧難度に応じた深さかを確認し、高リスク論点の代替案・根拠・トレードオフ・未決事項を重点的に見る。
+3. `evaluation/ai-quality-rubric.md §2④`の6軸を`PASS`、`要改善`、`判断不可`で判定する。全項目の数ではなく、利用者・事業への影響、不確実性、技術的結合、失敗時の復旧難度に応じた深さかを確認し、高リスク論点の代替案・根拠・トレードオフ・未決事項を重点的に見る。所見には重さを付ける。P0は認証・権限の欠落、データの破壊・漏洩、本番障害につながる欠陥で、P0が残る軸は`PASS`にしない。P1は同じ事実が2か所にある（正本の二重化）、本文と既存コード・ルールの食い違いなどの品質問題で、原則修正とし、残す場合は人間が判断し、その判断と理由を所見に記録する。P2は任意の改善提案とする。
 4. `python3 evaluation/coverage.py <対象仕様書> --json`を実行し、`required_coverage`、`overall_coverage`、`todo_flags`を控える。値は出力JSONの`required_coverage`、`coverage`、`confirmation_needed`からそれぞれ転記する。
 5. `review.schema.json`に沿って、`date`、`target`、`reviewer`、`generated_spec_sha256`、`traceability_sha256`、`traceability_gate_passed`、`coverage`、`rubric`、`dod_passed`を持つYAMLを作る。設計工程では`design_traceability_sha256`と`design_traceability_gate_passed: true`も必須。各SHA-256は`shasum -a 256 <対象ファイル>`で算出する。
 6. `python3 evaluation/validate_review.py <review.yaml> --spec <対象仕様書> --traceability <traceability.yaml>`を実行する。設計工程は`--design-traceability <design-traceability.yaml>`も付け、記録の整合性を確認する。
@@ -47,7 +47,7 @@ cc-sddはDiscovery、責任境界、実装運用（`.kiro/`）を担い、レビ
    python3 evaluation/evaluate_review_items.py --write-report-hash <review.yaml> --report <quality-evaluation.md> --in-place
    ```
    `quality-evaluation.md`は手編集せず再生成する。`report_sha256`、人間承認、`dod_passed`は本文へ出力しないため、ハッシュの循環を起こさない。
-8. DoD判定と、要改善・判断不可が残った軸をユーザに報告する。所見には重さを付ける。P0は認証・権限の欠落、データの破壊・漏洩、本番障害につながる欠陥で、P0が残る軸は`PASS`にしない。P1は同じ事実が2か所にある（正本の二重化）、本文と既存コード・ルールの食い違いなどの品質問題で、原則修正とし、残す場合は人間が判断し、その判断と理由を所見に記録する。P2は任意の改善提案とする。覆った過去の決定が消されずに`Superseded`として理由付きで残っているかも確認する。生成側の「順調」「完了」という自己申告は根拠にせず、ゲートの実行結果で判断する。人向け成果物の読み手が、結論・未決事項・最大リスク・次の判断へ到達できるかを所見に含める。
+8. DoD判定と、要改善・判断不可が残った軸をユーザに報告する。覆った過去の決定が消されずに`Superseded`として理由付きで残り、後継の決定IDへの参照があり、その参照先が実在するかも確認する。生成側の「順調」「完了」という自己申告は根拠にせず、ゲートの実行結果で判断する。人向け成果物の読み手が、結論・未決事項・最大リスク・次の判断へ到達できるかを所見に含める。
 9. 機械判定に加えて人間レビューを行う場合は、[references/human-review-guide.md](./references/human-review-guide.md) の「2パス読み＋PBR＋節別チェック」に従う。非技術者（要件）または第三者技術者（設計）が、Pythonを実行せずに網羅性と品質を確認できる。
 10. 対象文書の読みやすさを [`references/cognitive-doc-principles.md`](./references/cognitive-doc-principles.md) で採点する。「文レベルの規範」「語彙の規範」の違反箇所と、なめらかな断定で未決事項を埋めている箇所を指摘する。レビュー所見自体も同じ規範で点検して出力する。案件固有の判断ゲートは[`references/spec-quality-principles.md`](./references/spec-quality-principles.md)に従う。
 
