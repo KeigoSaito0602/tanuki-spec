@@ -41,6 +41,7 @@ cc-sddはDiscovery、責任境界、実装運用（`.kiro/`）を担い、レビ
    | P0 | 認証・権限の欠落、データの破壊・漏洩、本番障害につながる欠陥 | P0が残る軸は`PASS`にしない |
    | P1 | 同じ事実が2か所にある（正本の二重化）、本文と既存コード・ルールの食い違いなどの品質問題 | 原則修正する。残す場合は人間が判断し、判断と理由を所見に記録する |
    | P2 | 任意の改善提案 | 対応は任意 |
+
 4. `python3 evaluation/coverage.py <対象仕様書> --json`を実行し、`required_coverage`、`overall_coverage`、`todo_flags`を控える。値は出力JSONの`required_coverage`、`coverage`、`confirmation_needed`からそれぞれ転記する。
 5. `review.schema.json`に沿って、`date`、`target`、`reviewer`、`generated_spec_sha256`、`traceability_sha256`、`traceability_gate_passed`、`coverage`、`rubric`、`dod_passed`を持つYAMLを作る。設計工程では`design_traceability_sha256`と`design_traceability_gate_passed: true`も必須。各SHA-256は`shasum -a 256 <対象ファイル>`で算出する。
 6. `python3 evaluation/validate_review.py <review.yaml> --spec <対象仕様書> --traceability <traceability.yaml>`を実行する。設計工程は`--design-traceability <design-traceability.yaml>`も付け、記録の整合性を確認する。
