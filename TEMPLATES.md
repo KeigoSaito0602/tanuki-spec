@@ -31,6 +31,7 @@ tanuki-spec-design
 要件トレーサビリティ:      # traceability.yaml。なければ作成を提案
 モード:                   # new（既定）/ update
 前回の設計成果物:          # updateでは必須
+実装結果:                 # 任意（update時）。kiro-validate-impl の報告と実行時の引数、検証直前・直後の HEAD と git status、tasks.md（Implementation Notes を含む）のパス
 ```
 
 ## tanuki-spec-test-item
