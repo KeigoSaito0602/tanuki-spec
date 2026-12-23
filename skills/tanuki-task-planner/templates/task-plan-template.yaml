@@ -11,7 +11,7 @@ tasks:
     system_test_ids: [ST-001]
     depends_on: []
     definition_of_done: ["<完了と判断できる成果物の状態>"]
-    verification: ["<実行するテストまたは確認手順>"]
+    verification: ["<実行するテストまたは確認手順と、残す証拠（実行結果・画面・保存された値）>"]
     # 以下3項目は任意。進捗管理とMermaidガント生成に使う（無くてもゲートは通る）
     # progress: todo   # todo / doing / done。in_scope以外のタスクには付けられない
     # duration: 3d     # 数字 + h/d/w（例: 4h, 2.5d, 1w）
